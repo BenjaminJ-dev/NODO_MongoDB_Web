@@ -1,0 +1,25 @@
+-- El orden define los IDs 1..n, igual que legacyId en MongoDB. RUT ficticios.
+INSERT INTO categoria (nombre, descripcion) VALUES ('Procesadores','CPUs para equipos gaming');
+INSERT INTO categoria (nombre, descripcion) VALUES ('Tarjetas de Video','GPUs dedicadas');
+INSERT INTO categoria (nombre, descripcion) VALUES ('Memorias RAM','Memorias DDR4 y DDR5');
+INSERT INTO categoria (nombre, descripcion) VALUES ('Almacenamiento','SSD y HDD');
+INSERT INTO categoria (nombre, descripcion) VALUES ('Accesorios RGB','Categoría sin productos al inicio');
+INSERT INTO proveedor (rut, nombre, contacto, telefono) VALUES ('76111111-6','TechDist SpA','Pablo Iturra','+56912345601');
+INSERT INTO proveedor (rut, nombre, contacto, telefono) VALUES ('76222222-1','GamerParts Ltda','Fernanda Munoz','+56912345602');
+INSERT INTO proveedor (rut, nombre, contacto, telefono) VALUES ('76333333-7','ImportPC S.A.','Rodrigo Vega','+56912345603');
+INSERT INTO cliente (rut, nombre, email, telefono, fecha_registro) VALUES ('11111111-1','Juan Perez','juan.perez@mail.com','+56911111111',DATE '2026-11-01');
+INSERT INTO cliente (rut, nombre, email, telefono, fecha_registro) VALUES ('22222222-2','Maria Soto','maria.soto@mail.com','+56922222222',DATE '2026-11-02');
+INSERT INTO cliente (rut, nombre, email, telefono, fecha_registro) VALUES ('33333333-3','Diego Rojas','diego.rojas@mail.com','+56933333333',DATE '2026-11-03');
+INSERT INTO cliente (rut, nombre, email, telefono, fecha_registro) VALUES ('44444444-4','Camila Vidal','camila.vidal@mail.com','+56944444444',DATE '2026-11-04');
+INSERT INTO cliente (rut, nombre, email, telefono, fecha_registro) VALUES ('55555555-5','Sofia Torres','sofia.torres@mail.com','+56955555555',DATE '2026-11-05');
+INSERT INTO producto (sku, nombre, precio_unitario, stock_actual, stock_minimo, id_categoria, id_proveedor) VALUES ('CPU-001','AMD Ryzen 7 7800X3D',349990,12,5,1,1);
+INSERT INTO producto (sku, nombre, precio_unitario, stock_actual, stock_minimo, id_categoria, id_proveedor) VALUES ('CPU-002','Intel Core i5-14600K',289990,3,5,1,3);
+INSERT INTO producto (sku, nombre, precio_unitario, stock_actual, stock_minimo, id_categoria, id_proveedor) VALUES ('GPU-001','NVIDIA RTX 4070 Super',699990,2,4,2,2);
+INSERT INTO producto (sku, nombre, precio_unitario, stock_actual, stock_minimo, id_categoria, id_proveedor) VALUES ('GPU-002','NVIDIA RTX 4060',429990,15,5,2,2);
+INSERT INTO producto (sku, nombre, precio_unitario, stock_actual, stock_minimo, id_categoria, id_proveedor) VALUES ('GPU-003','AMD Radeon RX 7800 XT',549990,4,3,2,1);
+INSERT INTO producto (sku, nombre, precio_unitario, stock_actual, stock_minimo, id_categoria, id_proveedor) VALUES ('RAM-001','Kingston Fury Beast 32GB',59990,25,10,3,1);
+INSERT INTO producto (sku, nombre, precio_unitario, stock_actual, stock_minimo, id_categoria, id_proveedor) VALUES ('RAM-002','Corsair Vengeance 16GB',34990,4,10,3,3);
+INSERT INTO producto (sku, nombre, precio_unitario, stock_actual, stock_minimo, id_categoria, id_proveedor) VALUES ('SSD-001','Samsung 990 Pro 2TB SSD',159990,10,5,4,1);
+INSERT INTO producto (sku, nombre, precio_unitario, stock_actual, stock_minimo, id_categoria, id_proveedor) VALUES ('SSD-002','WD Black SN850X 1TB',99990,2,6,4,3);
+INSERT INTO producto (sku, nombre, precio_unitario, stock_actual, stock_minimo, id_categoria, id_proveedor) VALUES ('HDD-001','Seagate Barracuda 2TB HDD',54990,20,8,4,2);
+COMMIT;

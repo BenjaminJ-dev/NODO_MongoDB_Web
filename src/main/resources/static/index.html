@@ -15,6 +15,7 @@
       <button class="nav-item active" data-section="inicio"><span class="nav-icon">◫</span>Resumen<span class="nav-active"></span></button>
       <button class="nav-item" data-section="productos"><span class="nav-icon">▦</span>Inventario<span class="nav-count" id="navProductCount">10</span></button>
       <button class="nav-item" data-section="alertas"><span class="nav-icon">⌁</span>Reposición<span class="nav-count alert-count" id="navAlertCount">4</span></button>
+      <button class="nav-item" data-section="notas"><span class="nav-icon">✎</span>Notas<span class="nav-count" id="navNoteCount">0</span></button>
     </nav>
     <div class="sidebar-spacer"></div>
     <div class="sidebar-help"><div class="help-icon">?</div><div><b>Centro de ayuda</b><small>Guía rápida del proyecto</small></div><span>↗</span></div>
@@ -42,6 +43,19 @@
         <div class="table-card"><div class="table-scroll"><table><thead><tr><th>PRODUCTO</th><th>CATEGORÍA</th><th>PROVEEDOR</th><th>DISPONIBILIDAD</th><th>PRECIO UNITARIO</th><th>ESTADO</th><th></th></tr></thead><tbody id="productRows"><tr><td colspan="7" class="loading">Cargando inventario…</td></tr></tbody></table></div><div class="table-footer"><span id="tableSummary">—</span><span>Datos del proyecto · actualización en vivo</span></div></div>
       </section>
       <footer class="page-footer"><span>NODO <i>·</i> Prototipo de gestión de inventario</span><span>Regla de alerta: stock actual &lt; stock mínimo</span></footer>
+            <section class="inventory-section" id="notas">
+        <div class="inventory-heading"><div><p class="eyebrow">SEGUIMIENTO · MONGODB</p><h2>Notas de reposición</h2></div><button type="button" class="secondary-button" id="toggleNotas" aria-expanded="false" aria-controls="notasContenido">Mostrar notas</button></div>
+        <div id="notasContenido" hidden>
+        <form class="notes-form" id="notaForm">
+          <label>Producto<select id="notaProducto" required></select></label>
+          <label>Prioridad<select id="notaPrioridad"><option value="alta">Alta</option><option value="media" selected>Media</option><option value="baja">Baja</option></select></label>
+          <label class="notes-comment">Comentario<input id="notaComentario" type="text" maxlength="500" placeholder="Ej.: pedir al proveedor antes del viernes"></label>
+          <button class="primary-button" id="notaGuardar" type="submit"><span>＋</span> Agregar nota</button>
+        </form>
+        <p id="notaMensaje" class="message" role="status"></p>
+        <div class="table-card"><div class="table-scroll"><table><thead><tr><th>PRODUCTO</th><th>PRIORIDAD</th><th>ESTADO</th><th>COMENTARIO</th><th>ACTUALIZADA</th><th></th></tr></thead><tbody id="notaRows"><tr><td colspan="6" class="loading">Cargando notas…</td></tr></tbody></table></div><div class="table-footer"><span id="notaResumen">—</span><span>Guardadas en MongoDB · colección notasReposicion</span></div></div>
+        </div>
+      </section>
     </div>
   </main>
 </div>

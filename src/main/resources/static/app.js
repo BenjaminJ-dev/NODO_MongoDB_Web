@@ -25,3 +25,88 @@ $('orderForm').addEventListener('submit',async e=>{e.preventDefault();if(!select
 $('orderProductSelect').addEventListener('change',updateOrderProduct);$('newOrderButton').addEventListener('click',()=>openOrder());$('refreshButton').addEventListener('click',load);$('searchInput').addEventListener('input',renderProducts);$('categorySelect').addEventListener('change',renderProducts);$('stockSelect').addEventListener('change',renderProducts);
 document.querySelectorAll('[data-section]').forEach(b=>b.addEventListener('click',()=>{let id=b.dataset.section;document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x===b));if(id==='alertas'){$('stockSelect').value='critical';renderProducts();$('productos').scrollIntoView({behavior:'smooth'});}else{if(id==='productos')$('stockSelect').value='';renderProducts();$(id).scrollIntoView({behavior:'smooth'});}}));
 function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2800)}function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}load();
+
+/* ---- Notas de reposición (CRUD sobre MongoDB) ---- */
+let notas=[];
+const PRIORIDADES=[['alta','Alta'],['media','Media'],['baja','Baja']];
+const ESTADOS=[['pendiente','Pendiente'],['en_proceso','En proceso'],['resuelta','Resuelta']];
+const opcionesHtml=(lista,actual)=>lista.map(([v,t])=>`<option value="${v}"${v===actual?' selected':''}>${t}</option>`).join('');
+const fechaCorta=iso=>iso?new Date(iso).toLocaleString('es-CL',{dateStyle:'short',timeStyle:'short'}):'—';
+
+async function notasApi(ruta,metodo,cuerpo){
+  const r=await fetch('/api/notas'+ruta,{method:metodo,headers:{'Content-Type':'application/json'},body:cuerpo?JSON.stringify(cuerpo):undefined});
+  const data=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(data.error||'No se pudo completar la operación con las notas');
+  return data;
+}
+
+// READ
+async function loadNotas(){
+  if(localDemo){$('notaRows').innerHTML='<tr><td colspan="6" class="empty">Las notas requieren el servidor: abre http://localhost:8080</td></tr>';return;}
+  try{notas=await notasApi('','GET');renderNotas();}
+  catch(e){$('notaRows').innerHTML=`<tr><td colspan="6" class="empty">${esc(e.message)}</td></tr>`;}
+}
+
+function renderNotas(){
+  $('navNoteCount').textContent=notas.length;
+  $('notaResumen').textContent=`${notas.length} ${notas.length===1?'nota':'notas'}`;
+  $('notaRows').innerHTML=notas.length?notas.map(n=>`<tr>
+    <td><span class="product-name">${esc(n.producto)}</span><span class="sku">${esc(n.sku)}</span></td>
+    <td><select class="note-select" data-nota="${esc(n.id)}" data-campo="prioridad">${opcionesHtml(PRIORIDADES,n.prioridad)}</select></td>
+    <td><select class="note-select" data-nota="${esc(n.id)}" data-campo="estado">${opcionesHtml(ESTADOS,n.estado)}</select></td>
+    <td class="note-comment">${esc(n.comentario)||'—'}</td>
+    <td>${fechaCorta(n.actualizadoEn)}</td>
+    <td><button class="order-button danger" data-nota-del="${esc(n.id)}">Eliminar</button></td></tr>`).join('')
+    :'<tr><td colspan="6" class="empty">Aún no hay notas. Agrega la primera arriba.</td></tr>';
+}
+
+function renderNotaOptions(){
+  const sel=$('notaProducto'),anterior=sel.value;
+  sel.innerHTML=products.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
+  if(products.some(p=>String(p.id)===anterior))sel.value=anterior;
+}
+
+// Cada vez que se renderiza el catálogo, se actualiza también el selector de producto.
+const renderBase=render;
+render=function(){renderBase();renderNotaOptions();};
+
+// CREATE
+$('notaForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(localDemo){$('notaMensaje').textContent='Las notas requieren el servidor en http://localhost:8080.';return;}
+  const btn=$('notaGuardar');btn.disabled=true;$('notaMensaje').textContent='';
+  try{
+    await notasApi('','POST',{productoId:Number($('notaProducto').value),prioridad:$('notaPrioridad').value,comentario:$('notaComentario').value});
+    $('notaComentario').value='';toast('Nota agregada');await loadNotas();
+  }catch(err){$('notaMensaje').textContent=err.message;}
+  finally{btn.disabled=false;}
+});
+
+// UPDATE (prioridad o estado)
+$('notaRows').addEventListener('change',async e=>{
+  const s=e.target.closest('[data-nota]');if(!s)return;
+  try{await notasApi('/'+s.dataset.nota,'PUT',{[s.dataset.campo]:s.value});toast('Nota actualizada');}
+  catch(err){toast(err.message);}
+  await loadNotas();
+});
+
+// DELETE
+$('notaRows').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-nota-del]');if(!b)return;
+  if(!confirm('¿Eliminar esta nota?'))return;
+  try{await notasApi('/'+b.dataset.notaDel,'DELETE');toast('Nota eliminada');await loadNotas();}
+  catch(err){toast(err.message);}
+});
+
+$('refreshButton').addEventListener('click',loadNotas);
+loadNotas();
+
+// Mostrar u ocultar las notas
+function mostrarNotas(ver){
+  $('notasContenido').hidden=!ver;
+  $('toggleNotas').textContent=ver?'Ocultar notas':'Mostrar notas';
+  $('toggleNotas').setAttribute('aria-expanded',ver);
+}
+$('toggleNotas').addEventListener('click',()=>mostrarNotas($('notasContenido').hidden));
+// El botón "Notas" del menú también las abre
+document.querySelector('.nav-item[data-section="notas"]').addEventListener('click',()=>mostrarNotas(true));
